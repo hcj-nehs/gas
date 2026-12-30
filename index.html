@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>做一個會存資料的網頁</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="tabs" aria-label="課程">
+  <a href="#start">開始</a><a href="#env">1 環境</a><a href="#data">2 資料庫</a><a href="#front">3 前端</a><a href="#connect">4 連接</a><a href="#change">5 動手改</a><a href="#ideas">6 做自己的</a><a href="#github">7 GitHub</a><a href="#help">求救</a>
+</nav>
+
+<main>
+
+<section id="start" class="page">
+  <h1>做一個會存資料的網頁</h1>
+  <p class="lead">你在 C++ 寫的程式，關掉視窗資料就不見了，別人也用不到。這兩週你會做出一個手機打得開、資料會一直留著的網頁。</p>
+
+  <h2>先試用完成品</h2>
+  <p>送出一則留言，看看右邊或下方發生了什麼事。</p>
+  <div class="demo">
+    <iframe id="demo" title="留言板示範"></iframe>
+    <div>
+      <div class="sheet"><div class="sheet-bar">幕後過程</div><ol id="demoLog" aria-live="polite"></ol></div>
+      <div class="sheet"><div class="sheet-bar">試算表「留言」</div>
+        <table id="demoSheet"><thead><tr><th>時間</th><th>暱稱</th><th>留言</th></tr></thead><tbody></tbody></table>
+      </div>
+      <p class="note">這裡是模擬畫面，重新整理就會清空。</p>
+    </div>
+  </div>
+
+  <h2>三個角色</h2>
+  <div class="flow">
+    <div class="node"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="4"/><path d="M21 38h6M19 14h10M19 20h10"/></svg><b>前端</b><code>Index.html</code><span>像餐廳的菜單和點餐單，使用者看得到</span></div>
+    <div class="arrow"><span>送出資料</span><i>⇄</i><span>拿回結果</span></div>
+    <div class="node"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 14 6 24l10 10M32 14l10 10-10 10M27 10l-6 28"/></svg><b>後端</b><code>程式碼.gs</code><span>像廚房，檢查和處理資料，使用者看不到</span></div>
+    <div class="arrow"><span>寫入</span><i>⇄</i><span>讀取</span></div>
+    <div class="node"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="32" rx="3"/><path d="M6 18h36M6 29h36M19 8v32M31 8v32"/></svg><b>資料庫</b><code>Google Sheet</code><span>像倉庫，保存每一筆資料</span></div>
+  </div>
+  <p>前端不能直接打開倉庫，一定要請後端幫忙。</p>
+
+  <h2>這兩週怎麼進行</h2>
+  <div class="compare">
+    <div><h3>第 1 週：照著做</h3><p>不用 AI。用現成的範例一層一層蓋出留言板，弄懂每一層在做什麼。</p></div>
+    <div><h3>第 2 週：做自己的</h3><p>先親手改留言板，再選一個點子，請 Gemini 一起開發。</p></div>
+  </div>
+  <p class="warn"><b>保護自己：</b>這個網頁公開後，知道網址的人都看得到。留言用綽號，不要寫真實姓名、學號、電話或密碼。</p>
+</section>
+
+<section id="env" class="page">
+  <p class="week">第 1 週，約 20 分鐘</p>
+  <h1>第 1 課：認識環境</h1>
+  <p class="lead">讓程式在 Google Sheet 裡寫下第一句話。</p>
+
+  <h2>步驟 1：打開 Apps Script</h2>
+  <ol>
+    <li>登入 Google，在網址列輸入 <code>sheets.new</code>，建立新的試算表。</li>
+    <li>把試算表命名為「留言板」。</li>
+    <li>點上方選單的 <b>擴充功能</b>，再點 <b>Apps Script</b>。</li>
+  </ol>
+  <figure><div class="win"><div class="win-bar">留言板 - Google 試算表</div><div class="menu"><span>檔案</span><span>編輯</span><span>插入</span><span>工具</span><span class="hit">擴充功能</span></div><div class="drop"><span>外掛程式</span><span>巨集</span><span class="hit">Apps Script</span></div></div><figcaption>示意圖，實際畫面可能略有不同</figcaption></figure>
+
+  <h2>步驟 2：貼上程式</h2>
+  <p>刪掉「程式碼.gs」原本的內容，貼上這段，再按 <b>儲存</b>。</p>
+  <div data-code="code1"></div>
+  <p class="note">綠色的字是註解，用來解釋下面或同一行的程式，電腦不會執行。Apps Script 用 <code>//</code>，和 C++ 一樣；之後的 HTML 用 <code>&lt;!-- --&gt;</code>，CSS 用 <code>/* */</code>。</p>
+
+  <h2>步驟 3：執行</h2>
+  <p>上方選單選 <b>hello</b>，按 <b>執行</b>。</p>
+  <figure><div class="win"><div class="win-bar">Apps Script</div><div class="menu"><span>💾 儲存</span><span class="hit">▷ 執行</span><span>偵錯</span><span class="hit">hello ▾</span></div><div class="editor"><div><b>檔案</b><span class="on">程式碼.gs</span></div><pre>function hello() {
+  ...
+}</pre></div><div class="log">執行記錄：執行完成</div></div><figcaption>選哪個函式，就執行哪個函式</figcaption></figure>
+
+  <h2>步驟 4：第一次要授權</h2>
+  <p>Google 會確認你要不要讓這支程式改試算表。這是你自己的程式，才可以允許；遇到陌生人的程式要先停下來。</p>
+  <ol>
+    <li>按 <b>審查權限</b>，選擇你的帳號。</li>
+    <li>如果看到「Google 尚未驗證這個應用程式」，點 <b>進階</b>，再點 <b>前往（你的專案名稱）</b>。</li>
+    <li>看過權限內容後，按 <b>允許</b>。如果有勾選框，要勾選試算表的權限。</li>
+  </ol>
+  <p>回到試算表，A1 格應該出現「你好，我是程式寫的！」</p>
+
+  <h2>步驟 5：改改看</h2>
+  <p>把文字換成你想說的話，把 <code>A1</code> 改成 <code>B3</code>，儲存後再執行一次。</p>
+
+  <h2>和 C++ 比一比</h2>
+  <table class="plain"><thead><tr><th>C++</th><th>Apps Script</th></tr></thead><tbody>
+    <tr><td><code>cout &lt;&lt; "嗨";</code></td><td><code>console.log('嗨');</code></td></tr>
+    <tr><td><code>int x = 5;</code></td><td><code>let x = 5;</code></td></tr>
+    <tr><td>從 <code>main()</code> 開始執行</td><td>自己選要執行哪個函式</td></tr>
+    <tr><td><code>if (x &gt; 3) { }</code></td><td>寫法一樣</td></tr>
+  </tbody></table>
+  <div data-tasks="env"></div>
+</section>
+
+<section id="data" class="page">
+  <p class="week">第 1 週，約 25 分鐘</p>
+  <h1>第 2 課：把試算表當資料庫</h1>
+  <p class="lead">用程式新增資料、讀取資料。還沒有網頁，先把後端和倉庫接好。</p>
+  <figure><div class="sheet"><div class="sheet-bar">完成後的樣子</div><table><thead><tr><th>時間</th><th>暱稱</th><th>留言</th></tr></thead><tbody><tr><td>10:20</td><td>小明</td><td>這是第一則留言</td></tr></tbody></table><div class="sheet-tabs"><span>工作表1</span><b>留言</b></div></div><figcaption>每一列是一筆資料，每一欄是一種資料，就像 C++ 的二維陣列</figcaption></figure>
+
+  <h2>步驟 1：換上新程式</h2>
+  <p>把「程式碼.gs」<b>全部刪掉</b>，貼上這段，再儲存。</p>
+  <div data-code="code2"></div>
+
+  <h2>步驟 2：建立資料表</h2>
+  <p>選 <b>setup</b>，按執行。試算表下方會多一個「留言」工作表。</p>
+
+  <h2>步驟 3：新增資料</h2>
+  <p>選 <b>testAdd</b>，按執行，到「留言」工作表看結果。多執行幾次，看看每次新增在哪裡。</p>
+
+  <h2>步驟 4：讀取資料</h2>
+  <p>選 <b>testRead</b>，按執行。下方的執行記錄會出現剛才的資料。</p>
+
+  <h2>步驟 5：改改看</h2>
+  <p>在 <code>testAdd</code> 換成你的綽號和留言，再執行一次。</p>
+  <h2>想一想</h2>
+  <p>現在要新增留言，得打開程式才行。你的朋友要怎麼留言？下一課來做他們看得到的畫面。</p>
+  <div data-tasks="data"></div>
+</section>
+
+<section id="front" class="page">
+  <p class="week">第 1 週，約 25 分鐘</p>
+  <h1>第 3 課：做出前端網頁</h1>
+  <p class="lead">做一個有輸入框和按鈕的畫面，用手機打開。</p>
+
+  <h2>步驟 1：後端多加一個函式</h2>
+  <p>把「程式碼.gs」全部換成這段。黃色是新增的 <code>doGet</code>，有人打開網址時會自動執行。</p>
+  <div data-code="code3"></div>
+
+  <h2>步驟 2：新增 Index.html</h2>
+  <ol>
+    <li>按「檔案」旁邊的 <b>＋</b>，選 <b>HTML</b>。</li>
+    <li>命名為 <code>Index</code>，第一個字母大寫，不用打 .html。</li>
+    <li>刪掉預設內容，貼上這段，再儲存。</li>
+  </ol>
+  <figure><div class="win"><div class="win-bar">Apps Script</div><div class="editor"><div><b>檔案 <span class="plus">＋</span></b><span>程式碼.gs</span><span class="new">Index.html</span></div><pre>程式碼.gs：後端
+Index.html：前端</pre></div></div><figcaption>現在有兩個檔案</figcaption></figure>
+  <div data-code="index3"></div>
+
+  <h2>步驟 3：發布網頁</h2>
+  <ol>
+    <li>按右上角 <b>部署</b>，選 <b>新增部署作業</b>。</li>
+    <li>按「選取類型」旁的齒輪，選 <b>網頁應用程式</b>。</li>
+    <li>照下圖設定，按 <b>部署</b>。</li>
+    <li>複製「網頁應用程式」的網址，用電腦和手機打開。</li>
+  </ol>
+  <figure><div class="win"><div class="win-bar">新增部署作業</div><div class="dialog"><span>類型</span><b>網頁應用程式</b><span>執行身分</span><b class="hit">我</b><span>誰可以存取</span><b class="hit">所有人</b></div></div><figcaption>選「所有人」，同學才打得開。找不到這個選項時，請告訴老師</figcaption></figure>
+
+  <h2>步驟 4：做個實驗</h2>
+  <ol><li>在網頁送出兩則留言。</li><li>看看試算表有沒有多出資料。</li><li>重新整理網頁。</li></ol>
+  <details><summary>想好了再看：為什麼留言不見了？</summary><p>因為現在只有前端在工作。留言只暫時放在瀏覽器裡，沒有請後端存進資料庫，所以重新整理就消失。</p></details>
+  <div data-tasks="front"></div>
+</section>
+
+<section id="connect" class="page">
+  <p class="week">第 1 週，約 20 分鐘</p>
+  <h1>第 4 課：把前端和後端接起來</h1>
+  <p class="lead">按下送出後，留言會真的存進試算表。</p>
+
+  <h2>一句話看懂連接</h2>
+  <div class="bridge">
+    <div><b>前端 Index.html</b><pre>google.script.run
+  .withSuccessHandler(sent)
+  .addMessage(name, text);</pre><p>「請後端執行 addMessage，做完再告訴 sent。」</p></div>
+    <div class="arrow"><i>⇄</i></div>
+    <div><b>後端 程式碼.gs</b><pre>function addMessage(name, text) {
+  ...
+  return getMessages();
+}</pre><p>「收到，存好了。這是最新的留言。」</p></div>
+  </div>
+  <p>兩邊的函式名稱要一模一樣，才接得起來。</p>
+
+  <h2>步驟 1：更新後端</h2>
+  <p>把「程式碼.gs」全部換掉。這次 <code>addMessage</code> 會先檢查資料，因為後端不能完全相信網頁送來的內容。</p>
+  <div data-code="code4"></div>
+
+  <h2>步驟 2：更新前端</h2>
+  <p>把「Index.html」全部換掉，再儲存。</p>
+  <div data-code="index4"></div>
+
+  <h2>步驟 3：發布新版本</h2>
+  <p>只按儲存，網址裡的網頁不會變。每次修改後都要這樣做：</p>
+  <ol>
+    <li>按 <b>部署</b>，選 <b>管理部署作業</b>。</li>
+    <li>按右上角的 <b>鉛筆</b>。</li>
+    <li>「版本」選 <b>建立新版本</b>，按 <b>部署</b>。網址不會改變。</li>
+  </ol>
+  <figure><div class="win"><div class="win-bar">管理部署作業 <span class="hit">✎</span></div><div class="dialog"><span>版本</span><b class="hit">建立新版本</b><span>誰可以存取</span><b>所有人</b></div></div><figcaption>忘記選「建立新版本」是最常見的錯誤</figcaption></figure>
+
+  <h2>步驟 4：再做一次實驗</h2>
+  <ol>
+    <li>送出留言，看試算表。這次有資料了嗎？</li>
+    <li>重新整理網頁，留言還在嗎？</li>
+    <li>直接在試算表修改一則留言，再重新整理網頁。</li>
+    <li>把網址傳給同學，請對方留言。</li>
+  </ol>
+  <div data-tasks="connect"></div>
+</section>
+
+<section id="change" class="page">
+  <p class="week">第 2 週，約 25 分鐘</p>
+  <h1>第 5 課：動手改你的留言板</h1>
+  <p class="lead">先不用 AI。每改一個地方，就存檔、發布新版本、看結果。</p>
+  <p>上週沒完成的話，先貼上第 4 課的兩段程式，執行 <code>setup</code> 並發布。</p>
+
+  <h2>任務 1：改前端</h2>
+  <p>在 Index.html 找到 <code>&lt;h1&gt;</code>，改成自己的標題。再把兩個 <code>#1B7F5C</code> 換成喜歡的顏色，例如 <code>#1F5FBF</code>。</p>
+
+  <h2>任務 2：改後端</h2>
+  <p>只顯示最新 5 則。在 程式碼.gs 的 <code>getMessages</code> 找到這一行，加上黃色的部分：</p>
+  <pre class="snippet">return rows.slice(1).reverse()<mark>.slice(0, 5)</mark>;</pre>
+  <p>試算表裡的舊留言還在嗎？想想看，「不顯示」和「刪除」有什麼不同。</p>
+
+  <h2>挑戰：多存一個「心情」</h2>
+  <p>新增一種資料，三個角色都要改。先自己找找看，再打開答案。</p>
+  <div class="flow">
+    <div class="node"><b>資料庫</b><span>在 D1 格輸入「心情」</span></div><div class="arrow"><i>→</i></div>
+    <div class="node"><b>後端</b><span>addMessage 多收一個 mood，並寫進新的一列</span></div><div class="arrow"><i>→</i></div>
+    <div class="node"><b>前端</b><span>多一個選單，送出和顯示時加上 mood</span></div>
+  </div>
+  <details><summary>查看挑戰的完整程式碼</summary><div><p>黃色是和第 4 課不同的地方。這裡用原本的標題和顏色，貼上後要再改一次。</p><div data-code="code5"></div><br><div data-code="index5"></div></div></details>
+  <div data-tasks="change"></div>
+</section>
+
+<section id="ideas" class="page">
+  <p class="week">第 2 週，約 50 分鐘</p>
+  <h1>第 6 課：做自己的作品</h1>
+  <p class="lead">你已經懂前端、後端和資料庫了。現在選一個點子，請 Gemini 幫忙寫程式。</p>
+
+  <h2>步驟 1：選點子</h2>
+  <div id="ideaCards" class="ideas" role="radiogroup" aria-label="點子"></div>
+
+  <h2>步驟 2：畫出設計圖</h2>
+  <p>先看懂要存什麼、後端有哪些函式，才知道 Gemini 寫得對不對。</p>
+  <div id="blueprint" aria-live="polite"></div>
+  <div class="form">
+    <div id="customFields" class="form">
+      <label for="myGoal">它可以做什麼</label><input id="myGoal" data-key="myGoal" maxlength="60">
+      <label for="myColumns">除了時間，還要存哪些欄位（用、分開）</label><input id="myColumns" data-key="myColumns" maxlength="60">
+      <label for="myPage">網頁上有哪些輸入、按鈕和結果</label><textarea id="myPage" data-key="myPage" rows="3"></textarea>
+    </div>
+    <label for="title">作品名稱</label><input id="title" data-key="title" maxlength="20">
+    <span class="label" id="colorLabel">主色</span><div id="colors" class="chips" role="radiogroup" aria-labelledby="colorLabel"></div>
+    <label for="extra">一個額外要求，可以不填</label><input id="extra" data-key="extra" maxlength="80" placeholder="例如：送出成功時，按鈕旁出現打勾動畫">
+  </div>
+
+  <h2>步驟 3：請 Gemini 寫程式</h2>
+  <p>在 Gemini 開新對話，貼上提示詞。黃色是你決定的內容。</p>
+  <div data-prompt="idea"></div>
+
+  <h2>步驟 4：檢查</h2>
+  <div id="ideaCheck" class="check"></div>
+
+  <h2>步驟 5：放進新的試算表</h2>
+  <ol>
+    <li>用 <code>sheets.new</code> 建立<b>另一份</b>試算表，留言板才不會被蓋掉。</li>
+    <li>打開 Apps Script，貼上 程式碼.gs，新增 <code>Index</code> 並貼上 Index.html。</li>
+    <li>選 <b>setup</b> 按執行，完成授權，看工作表有沒有建立。</li>
+    <li>用第 3 課的方法新增部署作業，打開網址測試。</li>
+  </ol>
+  <h2>步驟 6：再加一個功能</h2>
+  <p>回到同一個 Gemini 對話，一次只要求一件事，並加上這句：「請給我修改後的完整檔案，不要改函式名稱和工作表名稱。」</p>
+  <div id="ideaAnswer"></div>
+  <div data-tasks="ideas"></div>
+</section>
+
+<section id="github" class="page">
+  <p class="week">第 2 週，約 15 分鐘，老師示範、同學選做</p>
+  <h1>第 7 課：用 GitHub 公開作品</h1>
+  <p class="lead">GitHub 是許多工程師存放程式碼的地方，GitHub Pages 可以把裡面的 HTML 變成網站。</p>
+  <div class="flow two"><div class="node"><b>GitHub Pages</b><span>作品介紹頁，只有前端</span></div><div class="arrow"><span>點「打開作品」</span><i>→</i></div><div class="node"><b>Apps Script 網頁</b><span>你的作品，有前端、後端和資料庫</span></div></div>
+
+  <h2>步驟 1：填好資料</h2>
+  <p>作品名稱和主色會使用第 6 課填的內容。</p>
+  <div class="form">
+    <label for="nick">作者暱稱</label><input id="nick" data-key="nick" maxlength="20">
+    <label for="intro">一句介紹</label><input id="intro" data-key="intro" maxlength="60">
+    <label for="url">作品網址，就是部署後拿到的網址</label><input id="url" data-key="url" type="url" placeholder="https://script.google.com/…/exec">
+    <p id="urlHint" class="note" aria-live="polite"></p>
+  </div>
+
+  <h2>步驟 2：請 Gemini 寫介紹頁</h2>
+  <div data-prompt="github"></div>
+
+  <h2>步驟 3：放上 GitHub</h2>
+  <ol>
+    <li>登入 <code>github.com</code>，按右上角 <b>＋</b>，選 <b>New repository</b>。</li>
+    <li>名稱輸入 <code>my-project</code>，選 <b>Public</b>，勾選加入 README，按 <b>Create repository</b>。</li>
+    <li>按 <b>Add file</b>，選 <b>Create new file</b>，檔名輸入 <code>index.html</code>，全部小寫。</li>
+    <li>貼上程式碼，按 <b>Commit changes</b>。</li>
+    <li>到 <b>Settings</b>，點左側 <b>Pages</b>。Branch 選 <b>main</b> 和 <b>/ (root)</b>，按 <b>Save</b>。</li>
+    <li>等 1 到 3 分鐘，打開 <code>https://你的帳號.github.io/my-project/</code>。</li>
+  </ol>
+  <p class="warn"><b>注意：</b>Public 代表所有人都看得到。不要放真實姓名、學校、班級或照片。</p>
+  <details><summary>使用完成版程式碼</summary><div data-code="github"></div></details>
+  <div data-tasks="github"></div>
+</section>
+
+<section id="help" class="page">
+  <h1>卡住了，先看這裡</h1>
+  <h2>先找出問題在哪一層</h2>
+  <table class="plain"><thead><tr><th>看到的情況</th><th>先檢查</th></tr></thead><tbody>
+    <tr><td>畫面不對、按鈕沒反應</td><td>前端 Index.html</td></tr>
+    <tr><td>網頁出現「失敗：」</td><td>後端 程式碼.gs</td></tr>
+    <tr><td>執行 testAdd 後，試算表沒有資料</td><td>資料庫，確認有執行 setup</td></tr>
+  </tbody></table>
+  <h2>常見錯誤</h2>
+  <dl class="faq">
+    <dt>網頁沒有變成新的版本</dt><dd>部署 → 管理部署作業 → 鉛筆 → 建立新版本 → 部署，再重新整理網頁。</dd>
+    <dt>Cannot read properties of null</dt><dd>通常是找不到工作表。執行一次 <code>setup</code>，並確認工作表名稱沒有被改掉。</dd>
+    <dt>找不到指令碼函式：doGet</dt><dd>確認 程式碼.gs 裡有 doGet，已經儲存，並發布新版本。</dd>
+    <dt>找不到名為 Index 的 HTML 檔案</dt><dd>檔名要剛好是 <code>Index</code>，第一個字母大寫，不要自己加 .html。</dd>
+    <dt>「無法開啟這個檔案」或要求權限</dt><dd>先用無痕視窗打開。瀏覽器登入多個 Google 帳號時常會這樣。還是不行，就檢查「誰可以存取」是不是「所有人」。</dd>
+    <dt>Gemini 的程式碼只有一半</dt><dd>回覆它：「請重新給我完整的檔案，不要省略任何程式碼。」</dd>
+    <dt>Gemini 的預覽按了沒反應</dt><dd>要在 Apps Script 發布後，前端才連得到後端，在 Gemini 裡不會動是正常的。</dd>
+  </dl>
+  <h2>還是不行，用求救提示詞</h2>
+  <p>複製後，把（ ）的地方換成你的情況。</p>
+  <div data-prompt="rescue"></div>
+</section>
+
+</main>
+<script src="guess.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
